@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="alert_background">#FFF57C00</color>
+    <color name="alert_text">#FFFFFFFF</color>
+    <color name="status_background">#FF000000</color>
+    <color name="status_text">#FFFFFFFF</color>
+    <color name="status_subtle">#FFB0B0B0</color>
+    <color name="status_warn">#FFFFB300</color>
+    <color name="tank_track">#FF3A3A3A</color>
+    <color name="tank_ok">#FF43A047</color>
+    <color name="tank_low">#FFFFB300</color>
+    <color name="tank_critical">#FFE53935</color>
+</resources>

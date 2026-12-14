@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings: the three choices a rider makes. Sized for the Karoo 2 (256 dp wide). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/status_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:text="@string/settings_title"
+            android:textColor="@color/status_text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_gut"
+            android:textColor="@color/status_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/settings_gut_desc"
+            android:textColor="@color/status_subtle"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/gut_0"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" />
+            <Button
+                android:id="@+id/gut_1"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+            <Button
+                android:id="@+id/gut_2"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/settings_show"
+            android:textColor="@color/status_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/settings_show_desc"
+            android:textColor="@color/status_subtle"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/show_0"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" />
+            <Button
+                android:id="@+id/show_1"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/settings_alert"
+            android:textColor="@color/status_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/settings_alert_desc"
+            android:textColor="@color/status_subtle"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/alert_0"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" />
+            <Button
+                android:id="@+id/alert_1"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+            <Button
+                android:id="@+id/alert_2"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/settings_count"
+            android:textColor="@color/status_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/settings_count_desc"
+            android:textColor="@color/status_subtle"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/count_0"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" />
+            <Button
+                android:id="@+id/count_1"
+                style="@style/LogButton"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1" android:layout_marginStart="8dp" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/settings_profile"
+            android:textColor="@color/status_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/profile_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/status_subtle"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/reset_button"
+            style="@style/LogButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:text="@string/settings_reset" />
+        </LinearLayout>
+    </ScrollView>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:background="#FF111111"
+        android:padding="6dp">
+
+        <Button
+            android:id="@+id/done_button"
+            style="@style/LogButton"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:text="@string/settings_done" />
+    </FrameLayout>
+</LinearLayout>

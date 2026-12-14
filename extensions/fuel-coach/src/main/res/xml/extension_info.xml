@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ids must match the constants in FuelCoachExtension. -->
+<ExtensionInfo
+    id="fuel-coach"
+    displayName="@string/extension_name"
+    icon="@drawable/ic_fuel"
+    scansDevices="false"
+    fitFile="true">
+    <DataType
+        typeId="carb-target-rate"
+        displayName="@string/target_rate_name"
+        description="@string/target_rate_description"
+        icon="@drawable/ic_target"
+        graphical="false"
+        previewValue="84" />
+    <DataType
+        typeId="carbs-eaten"
+        displayName="@string/eaten_name"
+        description="@string/eaten_description"
+        icon="@drawable/ic_fuel"
+        graphical="false"
+        previewValue="160" />
+    <DataType
+        typeId="fuel-status"
+        displayName="@string/status_name"
+        description="@string/status_description"
+        icon="@drawable/ic_fuel"
+        graphical="true" />
+    <DataType
+        typeId="next-eat"
+        displayName="@string/next_eat_name"
+        description="@string/next_eat_description"
+        icon="@drawable/ic_fuel"
+        graphical="false"
+        previewValue="12" />
+    <DataType
+        typeId="carb-tank"
+        displayName="@string/tank_name"
+        description="@string/tank_description"
+        icon="@drawable/ic_flame"
+        graphical="false"
+        previewValue="64" />
+    <DataType
+        typeId="carb-burn-3s"
+        displayName="@string/burn_3s_name"
+        description="@string/burn_short_description"
+        icon="@drawable/ic_flame"
+        graphical="false"
+        previewValue="135" />
+    <DataType
+        typeId="carb-burn-10s"
+        displayName="@string/burn_10s_name"
+        description="@string/burn_short_description"
+        icon="@drawable/ic_flame"
+        graphical="false"
+        previewValue="125" />
+    <DataType
+        typeId="carb-burn-30s"
+        displayName="@string/burn_30s_name"
+        description="@string/burn_short_description"
+        icon="@drawable/ic_flame"
+        graphical="false"
+        previewValue="120" />
+    <BonusAction
+        actionId="carbs-small"
+        displayName="@string/action_small" />
+    <BonusAction
+        actionId="carbs-large"
+        displayName="@string/action_large" />
+    <BonusAction
+        actionId="carbs-undo"
+        displayName="@string/action_undo" />
+</ExtensionInfo>

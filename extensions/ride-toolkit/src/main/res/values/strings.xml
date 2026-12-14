@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ride Toolkit</string>
+    <string name="extension_name">Ride Toolkit</string>
+
+    <string name="wbal_name" formatted="false">W\' Bal %</string>
+    <string name="wbal_description">Anaerobic capacity (W\') left, using your Karoo FTP as critical power</string>
+
+    <string name="main_text">Ride Toolkit %1$s\n\nAdd the \"W\' Bal %%\" field to a ride page.\n\nW\' = %2$.0f kJ (CP = your Karoo FTP)</string>
+</resources>

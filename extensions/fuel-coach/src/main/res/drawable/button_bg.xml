@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Large, glove-friendly buttons for the Log Food screen. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF1A1A1A" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <!-- The chosen option in Settings. Darker green so white text stays readable. -->
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF2E7D32" />
+            <stroke android:width="2dp" android:color="#FF66BB6A" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#FF43A047" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FF2A2A2A" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+</selector>

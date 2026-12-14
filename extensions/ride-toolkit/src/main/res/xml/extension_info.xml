@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- id must match RideToolkitExtension.EXTENSION_ID; typeId values must
+     match the constants in RideToolkitExtension. -->
+<ExtensionInfo
+    id="ride-toolkit"
+    displayName="@string/extension_name"
+    icon="@drawable/ic_toolkit"
+    scansDevices="false">
+    <DataType
+        typeId="wprime-balance"
+        displayName="@string/wbal_name"
+        description="@string/wbal_description"
+        icon="@drawable/ic_wbal"
+        graphical="false"
+        previewValue="78" />
+</ExtensionInfo>

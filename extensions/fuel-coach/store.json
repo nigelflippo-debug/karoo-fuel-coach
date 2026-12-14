@@ -1,0 +1,16 @@
+{
+  "repo": "nigelflippo-debug/karoo-fuel-coach",
+  "label": "Fuel Coach",
+  "packageName": "io.github.nigelflippo_debug.fuelcoach",
+  "developer": "nigelflippo-debug",
+  "signingCertSha256": "5037c039e1c6b3d4fdc9393c00470efd6370879830492e4d790b47613840a380",
+  "icon": "docs/icon.png",
+  "screenshots": [
+    "docs/screenshots/fuel-status-full.png",
+    "docs/screenshots/fuel-status-compact.png",
+    "docs/screenshots/log-food.png",
+    "docs/screenshots/settings.png"
+  ],
+  "tags": ["performance", "health"],
+  "description": "Dynamic fuelling for your rides. Fuel Coach estimates how many carbs you burn from your power (or heart rate without a power meter), using your Karoo weight and FTP, and tells you when and how much to eat. Fuel Status shows a countdown to your next feed and an estimate of the carbs left in your tank; tap it mid-ride to log food. Set your gut limit, alert size and alerts in Settings. Runs entirely on the Karoo: no account, no phone, no internet. Estimates only, not medical or nutrition advice."
+}

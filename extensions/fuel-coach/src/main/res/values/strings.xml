@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fuel Coach</string>
+    <string name="extension_name">Fuel Coach</string>
+
+    <string name="burn_3s_name">Carb Burn 3s g/h</string>
+    <string name="burn_10s_name">Carb Burn 10s g/h</string>
+    <string name="burn_30s_name">Carb Burn 30s g/h</string>
+    <string name="burn_short_description">Live carb burn rate, averaged over the last few seconds of riding</string>
+    <string name="target_rate_name">Carb Target g/h</string>
+    <string name="target_rate_description">Recommended intake rate for how hard you are riding</string>
+    <string name="eaten_name">Carbs Eaten g</string>
+    <string name="eaten_description">Carbs logged this ride</string>
+
+    <string name="next_eat_name">Eat In mins</string>
+    <string name="next_eat_description">Minutes until the next eat alert at your current effort</string>
+    <string name="tank_name">Carb Tank %</string>
+    <string name="tank_description">Estimated carb stores left, from your weight and FTP</string>
+    <string name="status_name">Fuel Status</string>
+    <string name="status_description">Next eat countdown, carb tank and target rate in one field</string>
+    <string name="status_eat_in">EAT IN</string>
+    <string name="status_eat_now">EAT</string>
+    <string name="status_tank">TANK %1$d%%</string>
+    <string name="status_tank_unknown">TANK --</string>
+    <string name="status_detail">Target %1$d g/h · burn %2$d g/h · %3$d g left</string>
+    <string name="status_detail_medium">Target %1$d g/h · burn %2$d g/h</string>
+    <string name="status_detail_waiting">Target -- g/h</string>
+    <string name="status_detail_narrow">Target %1$d g/h</string>
+
+    <string name="action_small">+20 g carbs</string>
+    <string name="action_large">+40 g carbs</string>
+    <string name="action_undo">Undo carbs</string>
+
+    <string name="alert_title">Eat ~%1$d g carbs</string>
+    <string name="alert_detail">Burning ~%1$d g/h · target %2$d g/h</string>
+    <string name="alert_detail_logged">Counted as eaten · burning ~%1$d g/h, target %2$d g/h</string>
+
+    <string name="main_text">Fuel Coach %1$s\n\nOn a ride page, add \"Fuel Status\": minutes until you next need to eat, your estimated carb tank (from your Karoo weight and FTP), and your target intake. \"Eat In mins\", \"Carb Tank %%\", \"Carb Target g/h\" and \"Carbs Eaten g\" are also available as single numbers, plus \"Carb Burn 3s/10s/30s g/h\" for the live cost of your effort.\n\nEach alert\'s amount is counted as eaten when the alert shows, so eat what it asks. Log anything else (a café stop, an extra gel) on this screen, and remove an alert\'s amount if you didn\'t eat it. Tapping the Fuel Status field opens this screen too. If you have controller buttons (such as SRAM AXS), you can also map \"+20 g carbs\", \"+40 g carbs\" and \"Undo carbs\" to them to log extra food.\n\nCarb burn is estimated from power (heart rate when there\'s no power) and your Karoo FTP. The target is %3$d%% of your burn rate, capped at %2$d g/h. You\'ll be alerted when you\'re %4$d g behind. Change the limit and alert size in Settings.\n\nButtons: %5$d g and %6$d g.</string>
+
+    <string name="stat_eaten">EATEN</string>
+    <string name="stat_tank">TANK</string>
+    <string name="stat_eat_in">EAT IN</string>
+    <string name="log_back">Back to ride</string>
+    <string name="log_summary_no_ride">Not riding yet: the countdown and tank start with the ride.</string>
+    <string name="log_not_running">Fuel Coach isn\'t running yet. The Karoo starts it within a few seconds of booting.</string>
+    <string name="log_preset">%1$s\n%2$d g</string>
+    <string name="log_grams">%1$d g</string>
+    <string name="log_minus">−5</string>
+    <string name="log_plus">+5</string>
+    <string name="log_add">Add %1$d g</string>
+    <string name="log_added">Added %1$s %2$d g</string>
+    <string name="log_removed">Removed %1$s %2$d g</string>
+    <string name="log_undo">Undo</string>
+    <string name="log_this_ride">This ride</string>
+    <string name="log_empty">Nothing counted yet.</string>
+    <string name="log_remove">✕</string>
+    <string name="log_remove_description">Remove %1$s</string>
+    <string name="log_edit_hint">Long-press a food button to change its grams. Alert amounts are counted automatically: remove one here if you didn\'t eat it.</string>
+    <string name="log_edit_title">%1$s: grams of carbs</string>
+    <string name="log_save">Save</string>
+    <string name="log_reset">Reset</string>
+    <string name="log_cancel">Cancel</string>
+    <string name="log_how">How Fuel Coach works</string>
+    <string name="log_custom_label">Other</string>
+    <string name="log_button_label">Button</string>
+    <string name="log_alert_label">Alert (auto)</string>
+    <string name="log_pre_ride">start</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_gut">Gut limit</string>
+    <string name="settings_gut_desc">The most carbs per hour your gut absorbs. Your target follows your effort but never goes above this. 60 suits most riders; 90 needs glucose–fructose products; 120 a trained gut.</string>
+    <string name="settings_show">Eat alerts</string>
+    <string name="settings_show_desc">On: a pop-up and beep when it\'s time to eat. Off: no pop-ups; Fuel Status and Eat In still count down and show when you\'re due.</string>
+    <string name="settings_alert">Alert size</string>
+    <string name="settings_alert_desc">How much each eat alert asks for. 30 g is about one gel.</string>
+    <string name="settings_count">Count alerts as eaten</string>
+    <string name="settings_count_desc">On: each alert\'s amount counts as eaten when it shows. Off if you log what you eat yourself (tap Fuel Status, or SRAM AXS buttons), so food isn\'t counted twice.</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_gph">%1$d g/h</string>
+    <string name="settings_profile">From your Karoo profile</string>
+    <string name="settings_profile_text">Weight %1$s · FTP %2$s. Carb burn and the tank are worked out from these: keep them up to date in your Karoo profile.</string>
+    <string name="settings_profile_unknown">Not read yet. Fuel Coach reads your weight and FTP from your Karoo profile once it is running.</string>
+    <string name="settings_kg">%1$d kg</string>
+    <string name="settings_w">%1$d W</string>
+    <string name="settings_reset">Reset to defaults</string>
+    <string name="settings_done">Done</string>
+    <string name="log_settings">Settings</string>
+
+    <string name="welcome_title">Welcome to Fuel Coach</string>
+    <string name="welcome_text">Fuel Coach estimates the carbs you burn from your power (or heart rate when there\'s no power meter) and tells you when to eat.\n\n1. Check your weight and FTP in your Karoo profile: everything is worked out from them.\n\n2. In Settings, set your gut limit. Keep 60 g/h unless you\'ve trained your gut for more.\n\n3. Add Fuel Status to a ride page. Tap it mid-ride to log food.\n\nThe numbers are estimates to guide your fuelling, not medical or nutrition advice.</string>
+    <string name="welcome_ok">Got it</string>
+    <string name="welcome_settings">Settings</string>
+</resources>
