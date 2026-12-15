@@ -8,8 +8,10 @@
 #      under your GitHub no-reply address (this repo's history and email stay private);
 #   4. creates GitHub release v<version> with the APK and manifest.json attached.
 #
-# Usage: scripts/release-fuel-coach.sh [--dry-run]
-#   --dry-run  build and write the files to build/release/fuel-coach/<version>/, publish nothing.
+# Usage: scripts/release-fuel-coach.sh [--dry-run | --source-only]
+#   --dry-run      build and write the files to build/release/fuel-coach/<version>/, publish nothing.
+#   --source-only  only step 3: update the public repo's source (and its docs/ landing page)
+#                  without a new release. Karoo users see no update.
 #
 # Before running: bump versionCode and versionName in extensions/fuel-coach/build.gradle.kts,
 # write extensions/fuel-coach/release-notes/<version>.md, and commit everything.
@@ -19,9 +21,37 @@ ROOT=$(pwd)
 # shellcheck source=env.sh
 source scripts/env.sh
 
-DRY_RUN=0
-[[ "${1:-}" == "--dry-run" ]] && DRY_RUN=1
+DRY_RUN=0 SOURCE_ONLY=0
+case "${1:-}" in
+    --dry-run) DRY_RUN=1 ;;
+    --source-only) SOURCE_ONLY=1 ;;
+    "") ;;
+    *) echo "usage: $0 [--dry-run | --source-only]" >&2; exit 2 ;;
+esac
 die() { echo "release: $*" >&2; exit 1; }
+
+# Copy the committed tree into the public repo as one commit (subject, body).
+snapshot() {
+    local login noreply
+    login=$(gh api user --jq .login)
+    noreply="$(gh api user --jq .id)+$login@users.noreply.github.com"
+    WORK=$(mktemp -d)
+    trap 'rm -rf "$WORK"' EXIT
+    git clone -q "https://github.com/$REPO.git" "$WORK/public" 2>/dev/null || die "can't clone $REPO"
+    (cd "$WORK/public" && git checkout -q -B main && git rm -rq --ignore-unmatch .)
+    git archive HEAD | tar -x -C "$WORK/public"
+    (
+        cd "$WORK/public"
+        git add -A
+        if git diff --cached --quiet; then
+            echo "release: source unchanged since the last snapshot"
+        else
+            git -c user.name="$login" -c user.email="$noreply" commit -q -m "$1" ${2:+-m "$2"}
+        fi
+        git push -q origin main
+    )
+    echo "release: pushed source snapshot to $REPO"
+}
 
 STORE=extensions/fuel-coach/store.json
 store() { jq -r "$1" "$STORE"; }
@@ -34,8 +64,14 @@ if [[ $DRY_RUN == 0 ]]; then
     [[ -z "$(git ls-files --others --exclude-standard)" ]] || die "untracked files: commit or ignore them first"
 fi
 
+if [[ $SOURCE_ONLY == 1 ]]; then
+    snapshot "Update source ($(git rev-parse --short HEAD))" ""
+    exit 0
+fi
+
 echo "release: building and testing"
-./gradlew --no-daemon -q test :extensions:fuel-coach:assembleRelease
+# clean: Kotlin inlines BuildConfig constants, so an incremental build can keep an old version string
+./gradlew --no-daemon -q clean test :extensions:fuel-coach:assembleRelease
 APK=extensions/fuel-coach/build/outputs/apk/release/fuel-coach-release.apk
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
 
@@ -86,30 +122,7 @@ fi
 
 gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 && die "$REPO already has release $TAG: bump the version"
 
-# Snapshot the committed tree into the public repo as one commit.
-LOGIN=$(gh api user --jq .login)
-NOREPLY="$(gh api user --jq .id)+$LOGIN@users.noreply.github.com"
-WORK=$(mktemp -d)
-trap 'rm -rf "$WORK"' EXIT
-git clone -q "https://github.com/$REPO.git" "$WORK/public" 2>/dev/null || die "can't clone $REPO"
-(
-    cd "$WORK/public"
-    git checkout -q -B main
-    git rm -rq --ignore-unmatch .
-)
-git archive HEAD | tar -x -C "$WORK/public"
-(
-    cd "$WORK/public"
-    git add -A
-    if git diff --cached --quiet; then
-        echo "release: source unchanged since the last snapshot"
-    else
-        git -c user.name="$LOGIN" -c user.email="$NOREPLY" commit -q -m "Fuel Coach $VERSION" \
-            -m "$(cat "$ROOT/$NOTES")"
-    fi
-    git push -q origin main
-)
-echo "release: pushed source snapshot to $REPO"
+snapshot "Fuel Coach $VERSION" "$(cat "$ROOT/$NOTES")"
 
 gh release create "$TAG" --repo "$REPO" --target main --latest \
     --title "Fuel Coach $VERSION" --notes-file "$NOTES" \

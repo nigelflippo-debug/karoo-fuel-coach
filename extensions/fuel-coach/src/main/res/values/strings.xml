@@ -31,9 +31,8 @@
     <string name="action_large">+40 g carbs</string>
     <string name="action_undo">Undo carbs</string>
 
-    <string name="alert_title">Eat ~%1$d g carbs</string>
-    <string name="alert_detail">Burning ~%1$d g/h · target %2$d g/h</string>
-    <string name="alert_detail_logged">Counted as eaten · burning ~%1$d g/h, target %2$d g/h</string>
+    <string name="alert_title">Eat %1$d g carbs</string>
+    <string name="alert_detail_logged">Counted as eaten</string>
 
     <string name="main_text">Fuel Coach %1$s\n\nOn a ride page, add \"Fuel Status\": minutes until you next need to eat, your estimated carb tank (from your Karoo weight and FTP), and your target intake. \"Eat In mins\", \"Carb Tank %%\", \"Carb Target g/h\" and \"Carbs Eaten g\" are also available as single numbers, plus \"Carb Burn 3s/10s/30s g/h\" for the live cost of your effort.\n\nEach alert\'s amount is counted as eaten when the alert shows, so eat what it asks. Log anything else (a café stop, an extra gel) on this screen, and remove an alert\'s amount if you didn\'t eat it. Tapping the Fuel Status field opens this screen too. If you have controller buttons (such as SRAM AXS), you can also map \"+20 g carbs\", \"+40 g carbs\" and \"Undo carbs\" to them to log extra food.\n\nCarb burn is estimated from power (heart rate when there\'s no power) and your Karoo FTP. The target is %3$d%% of your burn rate, capped at %2$d g/h. You\'ll be alerted when you\'re %4$d g behind. Change the limit and alert size in Settings.\n\nButtons: %5$d g and %6$d g.</string>
 
@@ -50,6 +49,8 @@
     <string name="log_add">Add %1$d g</string>
     <string name="log_added">Added %1$s %2$d g</string>
     <string name="log_removed">Removed %1$s %2$d g</string>
+    <string name="log_alert_offer">Skipped the %1$d g alert?</string>
+    <string name="log_remove_alert">Remove</string>
     <string name="log_undo">Undo</string>
     <string name="log_this_ride">This ride</string>
     <string name="log_empty">Nothing counted yet.</string>
@@ -72,7 +73,7 @@
     <string name="settings_show">Eat alerts</string>
     <string name="settings_show_desc">On: a pop-up and beep when it\'s time to eat. Off: no pop-ups; Fuel Status and Eat In still count down and show when you\'re due.</string>
     <string name="settings_alert">Alert size</string>
-    <string name="settings_alert_desc">How much each eat alert asks for. 30 g is about one gel.</string>
+    <string name="settings_alert_desc">How much each eat alert asks for. 30 g is about a gel or half a bar.</string>
     <string name="settings_count">Count alerts as eaten</string>
     <string name="settings_count_desc">On: each alert\'s amount counts as eaten when it shows. Off if you log what you eat yourself (tap Fuel Status, or SRAM AXS buttons), so food isn\'t counted twice.</string>
     <string name="settings_on">On</string>

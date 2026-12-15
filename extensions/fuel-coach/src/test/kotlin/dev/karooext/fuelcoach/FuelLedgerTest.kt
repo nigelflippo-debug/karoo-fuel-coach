@@ -332,4 +332,41 @@ class FuelLedgerTest {
         assertEquals(20 * 3600 / 90.0, gap20, 30.0) // ~13 min
         assertEquals(30 * 3600 / 90.0, gap30, 30.0) // 20 min
     }
+
+    /** Second of the first alert riding steadily at [powerW] from the start. */
+    private fun firstAlertAt(powerW: Double): Int = ledger().ride(0, 3600, powerW).first().first
+
+    @Test
+    fun alertWaitsForAHardEffortUpToThreeMinutes() {
+        val due = firstAlertAt(200.0)
+        val l = ledger()
+        assertTrue(l.ride(0, due - 16, 200.0).isEmpty())
+        // Over FTP (250 W) from just before the alert is due: it's held...
+        assertTrue("held during the effort", l.ride(due - 15, due + 160, 320.0).isEmpty())
+        // ...but no longer than 3 minutes.
+        val late = l.ride(due + 161, due + 200, 320.0)
+        assertEquals(1, late.size)
+        assertTrue("shown by ${late.first().first}s", late.first().first <= due + 181)
+    }
+
+    @Test
+    fun heldAlertShowsSoonAfterEasingOff() {
+        val due = firstAlertAt(200.0)
+        val l = ledger()
+        l.ride(0, due - 16, 200.0)
+        assertTrue(l.ride(due - 15, due + 60, 320.0).isEmpty())
+        // The 10 s average drops below FTP within a few seconds of easing off.
+        val eased = l.ride(due + 61, due + 120, 150.0)
+        assertEquals(1, eased.size)
+        assertTrue("shown at ${eased.first().first}s", eased.first().first <= due + 72)
+    }
+
+    @Test
+    fun steadyRidingBelowFtpIsNeverHeld() {
+        // Same first alert whether or not hard-effort holding exists: 200 W is under FTP.
+        val held = firstAlertAt(200.0)
+        val noHold = FuelLedger(config.copy(holdAboveFtpShare = 10.0)).apply { setRider(testRider) }
+            .ride(0, 3600, 200.0).first().first
+        assertEquals(noHold, held)
+    }
 }

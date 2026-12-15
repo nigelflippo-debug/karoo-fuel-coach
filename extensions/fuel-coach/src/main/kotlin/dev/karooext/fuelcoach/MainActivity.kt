@@ -4,9 +4,11 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.Gravity
 import android.view.View
@@ -39,6 +41,9 @@ class MainActivity : Activity() {
     private var autoReturn: Job? = null
     private var editDialog: AlertDialog? = null
 
+    /** Check for a just-counted alert to offer removing, on the first update after opening. */
+    private var offerPending = true
+
     /** Opened by tapping the Fuel Status field mid-ride: go back to the ride when idle. */
     private var fromField = false
 
@@ -61,8 +66,9 @@ class MainActivity : Activity() {
         findViewById<Button>(R.id.custom_add).setOnClickListener { log(customG, getString(R.string.log_custom_label)) }
         stepCustom(0)
         findViewById<Button>(R.id.undo_button).setOnClickListener {
-            undo?.invoke()
+            val action = undo
             hideUndo()
+            action?.invoke()
         }
         findViewById<Button>(R.id.back_button).setOnClickListener { finish() }
         fromField = intent.getBooleanExtra(EXTRA_FROM_FIELD, false)
@@ -97,6 +103,7 @@ class MainActivity : Activity() {
         super.onNewIntent(intent)
         setIntent(intent)
         fromField = intent.getBooleanExtra(EXTRA_FROM_FIELD, false)
+        offerPending = true
         restartAutoReturn()
     }
 
@@ -168,15 +175,34 @@ class MainActivity : Activity() {
     }
 
     /** The pinned bottom bar shows the last change with Undo, then goes back to Back to ride. */
-    private fun showUndo(message: String, action: () -> Unit) {
+    private fun showUndo(message: String, action: () -> Unit) =
+        showBar(message, getString(R.string.log_undo), UNDO_MS, action)
+
+    /**
+     * Opened soon after an alert counted its dose: offer removing it from the pinned
+     * bar, so a skipped alert takes one tap instead of a scroll down the list. Stays
+     * until something else replaces it.
+     */
+    private fun offerAlertRemoval(snap: FuelSnapshot) {
+        val now = snap.state.elapsedMs ?: return
+        val entry = snap.state.intakes.lastOrNull { it.fromAlert && it.atMs != null && now - it.atMs <= ALERT_OFFER_MS } ?: return
+        showBar(getString(R.string.log_alert_offer, LogFoodFormat.grams(entry.grams)), getString(R.string.log_remove_alert), null) {
+            remove(entry)
+        }
+    }
+
+    private fun showBar(message: String, buttonText: String, timeoutMs: Long?, action: () -> Unit) {
         undo = action
         findViewById<TextView>(R.id.undo_text).text = message
+        findViewById<Button>(R.id.undo_button).text = buttonText
         findViewById<View>(R.id.undo_row).visibility = View.VISIBLE
         findViewById<View>(R.id.back_button).visibility = View.GONE
         undoTimeout?.cancel()
-        undoTimeout = scope.launch {
-            delay(UNDO_MS)
-            hideUndo()
+        if (timeoutMs != null) {
+            undoTimeout = scope.launch {
+                delay(timeoutMs)
+                hideUndo()
+            }
         }
     }
 
@@ -216,6 +242,10 @@ class MainActivity : Activity() {
         )
         setStat(R.id.stat_eat_in, if (riding) d.countdown else "--", if (riding) d.countdownUnit else "")
         findViewById<TextView>(R.id.stat_eat_in).setTextColor(getColor(if (riding && d.eatNow) R.color.status_warn else R.color.status_text))
+        if (offerPending && riding) {
+            offerPending = false
+            offerAlertRemoval(snap)
+        }
         if (snap.state.intakes != shownIntakes) {
             shownIntakes = snap.state.intakes
             renderList(snap.state.intakes)
@@ -224,9 +254,22 @@ class MainActivity : Activity() {
 
     /** A big stat value with its unit at half size, like a Karoo data field. */
     private fun setStat(id: Int, value: String, unit: String) {
-        findViewById<TextView>(id).text = SpannableString(value + unit).apply {
+        val view = findViewById<TextView>(id)
+        val text = SpannableString(value + unit).apply {
             if (unit.isNotEmpty()) setSpan(RelativeSizeSpan(0.5f), value.length, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
+        if (text.toString() == view.text.toString()) return
+        view.text = text
+        view.post { fitWidth(view) }
+    }
+
+    /** Shrinks a one-line stat until it fits its column ("NOW" is wider than "27 min"). */
+    private fun fitWidth(view: TextView) {
+        val available = view.width - view.paddingLeft - view.paddingRight
+        if (available <= 0) return
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, STAT_TEXT_SP)
+        val needed = Layout.getDesiredWidth(view.text, view.paint)
+        if (needed > available) view.setTextSize(TypedValue.COMPLEX_UNIT_PX, view.textSize * available / needed * 0.97f)
     }
 
     private fun renderList(intakes: List<Intake>) {
@@ -330,6 +373,10 @@ class MainActivity : Activity() {
         const val EXTRA_FROM_FIELD = "dev.karooext.fuelcoach.FROM_FIELD"
         private const val AUTO_RETURN_MS = 6_000L
         private const val UNDO_MS = 8_000L
+        /** The stats row's text size (activity_log_food.xml); [fitWidth] shrinks from it. */
+        private const val STAT_TEXT_SP = 32f
+        /** How recent (ride time) an alert's counted dose must be to offer removing it on opening. */
+        private const val ALERT_OFFER_MS = 10 * 60_000L
     }
 
     private fun howText(): String {

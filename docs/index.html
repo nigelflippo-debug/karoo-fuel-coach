@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fuel Coach for Karoo</title>
+<meta name="claude:search" content="Landing page for Fuel Coach, a free extension for Hammerhead Karoo bike computers that estimates carb burn from power and tells riders when to eat. It shows a drawn Karoo with real screenshots, an interactive calculator of alert timing by power and gut limit, install steps and notes. Product page, app website, cycling nutrition tool.">
+<meta name="description" content="A free Karoo extension that turns your power into one number: minutes until your next feed.">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Fira+Sans:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1110);--ink:light-dark(#141414,#ececec);--mute:light-dark(#5b5f5c,#a3a8a5);--line:light-dark(#e3e5e3,#2a2e2c);--soft:light-dark(#f3f4f2,#181b19);--go:#43a047;--due:#ffa000;--low:#e53935}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,7vw,76px);letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.4vw,48px)}
+h3{font-size:24px}
+p{margin:0 0 12px;max-width:62ch}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+nav{display:flex;align-items:center;gap:20px;padding:16px max(5vw,16px);max-width:1280px;margin:0 auto;flex-wrap:wrap}
+nav .brand{display:flex;align-items:center;gap:10px;font:700 22px "Barlow Condensed",sans-serif;text-decoration:none;margin-right:auto}
+nav .brand img{width:32px;border-radius:8px}
+nav a{text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn:hover{opacity:.88}
+.btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(48px,6vw,88px)}
+.hero p.lead{font-size:clamp(19px,2vw,22px);margin:20px 0 28px;color:var(--ink)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.fine{font-size:15px;color:var(--mute);margin-top:18px}
+
+/* Karoo 2: 480x800 screen in a rubber-edged body */
+.karoo{width:min(340px,100%);margin:0 auto;background:linear-gradient(160deg,#3a3d3c,#1d1f1e);border-radius:34px;padding:16px 14px 30px;box-shadow:0 30px 60px -30px rgb(0 0 0/.55),inset 0 0 0 2px #4a4e4c}
+.karoo .glass{aspect-ratio:480/800;background:#000;border-radius:10px;overflow:hidden;display:grid;grid-template-rows:4fr 15fr 20fr 14fr 14fr 13fr;gap:3px;padding:3px;font-family:"Fira Sans",sans-serif;color:#fff;container-type:inline-size}
+.karoo .bar{display:flex;justify-content:flex-end;align-items:center;padding:0 3cqw;font-size:4.2cqw}
+.karoo .row{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.karoo .f{background:#000;border:1px solid #333;border-radius:2cqw;padding:1.6cqw 2.6cqw;display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;overflow:hidden}
+.karoo .f b{font-weight:600;font-size:3.6cqw;line-height:1.05;text-align:right;text-transform:uppercase}
+.karoo .f span{font-weight:500;font-size:13cqw;line-height:.95}
+.karoo .f.big span{font-size:15cqw}
+.karoo .shot{border-radius:2cqw;width:100%;height:100%;object-fit:cover}
+.karoo .btns{display:flex;justify-content:space-between;padding:0 30px;margin-top:-18px;position:relative;top:22px}
+.karoo .btns i{width:44px;height:7px;border-radius:4px;background:#4d5150}
+.sample{font-size:13px;color:var(--mute);text-align:center;margin-top:30px}
+
+.how{background:var(--soft);border-block:1px solid var(--line)}
+.how .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);margin-top:28px;align-items:start}
+.ctl{display:grid;gap:22px}
+.ctl label{display:block;font-weight:600;margin-bottom:6px}
+.ctl .val{float:right;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--go)}
+.nums{display:flex;gap:16px;flex-wrap:wrap}
+.nums div{flex:1 1 140px}
+input[type=number]{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:var(--bg);color:var(--ink);font:600 16px Barlow,sans-serif;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.out .say{font:700 clamp(34px,4.6vw,52px)/1.05 "Barlow Condensed",sans-serif;margin-bottom:24px}
+.out .say em{font-style:normal;color:var(--go)}
+.bars{display:grid;gap:14px;margin-bottom:22px}
+.bars .lab{display:flex;justify-content:space-between;font-weight:600;font-size:16px}
+.bars .track{position:relative;height:16px;background:var(--line);border-radius:8px}
+.bars .fill{height:100%;border-radius:8px;background:var(--ink)}
+.bars .fill.t{background:var(--go)}
+.bars .cap{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--due);border-radius:2px}
+.out p{color:var(--mute);font-size:16px}
+
+.screens .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px;margin-top:32px}
+.screens figure{margin:0}
+.screens figure img{border-radius:12px;background:#000;width:100%}
+.screens figcaption{margin-top:10px;font-size:16px}
+.screens figcaption b{display:block;font-size:18px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(24px,4vw,56px);margin-top:56px;align-items:start}
+.duo .karoo{width:min(260px,100%)}
+.duo .karoo .glass{display:block}
+.duo .karoo .glass img{width:100%;height:100%;object-fit:cover}
+.duo .txt{align-self:center}
+
+.install .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin:28px 0}
+.install .col{border-top:4px solid var(--ink);padding-top:16px}
+.install ol{margin:0;padding-left:22px}
+.install li{margin-bottom:8px}
+code{font:15px ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+.notes{background:#121413;color:#ececec}
+.notes .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px 40px;margin-top:28px}
+.notes h3{font-size:22px;margin-bottom:6px}
+.notes p{color:#b9bebb;font-size:16px}
+footer{background:#121413;color:#b9bebb;border-top:1px solid #2a2e2c;font-size:15px}
+footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;align-items:center}
+footer a{color:#ececec}
+footer .legal{flex-basis:100%;margin:0}
+
+@media(max-width:820px){.hero,.how .grid{grid-template-columns:minmax(0,1fr)}.hero .karoo{width:min(300px,100%)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="brand" href="#top"><img src="icon.png" alt="">Fuel Coach</a>
+  <a href="#how">How it decides</a>
+  <a href="#install">Install</a>
+  <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach">GitHub</a>
+</nav>
+
+<header class="hero" id="top">
+  <div>
+    <h1>Know when to eat. Before you need to.</h1>
+    <p class="lead">Fuel Coach is a free extension for Hammerhead Karoo. It reads your power, works out how fast you're burning carbs, and shows one number: minutes until your next feed.</p>
+    <div class="cta">
+      <a class="btn main" href="https://github.com/nigelflippo-debug/karoo-fuel-coach/releases/latest">Download for Karoo</a>
+      <a class="btn" href="#how">See how it decides</a>
+    </div>
+    <p class="fine">Version 0.9.0, public beta. Free and open source. Runs entirely on the Karoo: no account, no phone app, no internet.</p>
+  </div>
+  <div>
+    <div class="karoo" role="img" aria-label="A Karoo showing a ride page with the Fuel Status field: eat in 12 minutes, tank 64%">
+      <div class="glass">
+        <div class="bar">1:42</div>
+        <div class="row">
+          <div class="f big"><b>Power<br>3s</b><span>214</span></div>
+          <div class="f big"><b>Heart<br>rate</b><span>148</span></div>
+        </div>
+        <img class="shot" src="screenshots/fuel-status-full.png" alt="">
+        <div class="row">
+          <div class="f"><b>Carb<br>target g/h</b><span>85</span></div>
+          <div class="f"><b>Carb burn<br>30s g/h</b><span>131</span></div>
+        </div>
+        <div class="row">
+          <div class="f"><b>Ride<br>time</b><span>1:42</span></div>
+          <div class="f"><b>Distance<br>km</b><span>48.6</span></div>
+        </div>
+        <div class="row">
+          <div class="f"><b>Carbs<br>eaten g</b><span>120</span></div>
+          <div class="f"><b>Speed<br>km/h</b><span>31.4</span></div>
+        </div>
+      </div>
+      <div class="btns"><i></i><i></i></div>
+    </div>
+    <p class="sample">Sample ride values. The Fuel Status field is a real screenshot.</p>
+  </div>
+</header>
+
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>Alerts that follow your effort</h2>
+    <p>Riding harder burns carbs faster, so alerts come sooner; easing off stretches them out. The target is 70% of what you're burning, never more than your gut can absorb. Try it:</p>
+    <div class="grid">
+      <div class="ctl">
+        <div>
+          <label for="watts">Power <span class="val" id="wattsVal"></span></label>
+          <input type="range" id="watts" min="80" max="380" step="5" value="200">
+        </div>
+        <div class="nums">
+          <div><label for="ftp">FTP (W)</label><input type="number" id="ftp" min="100" max="500" value="250" inputmode="numeric"></div>
+          <div><label for="kg">Weight (kg)</label><input type="number" id="kg" min="40" max="150" value="75" inputmode="numeric"></div>
+        </div>
+        <div>
+          <label id="gutL">Gut limit</label>
+          <div class="seg" role="group" aria-labelledby="gutL" id="gut"></div>
+        </div>
+        <div>
+          <label id="doseL">Alert size</label>
+          <div class="seg" role="group" aria-labelledby="doseL" id="dose"></div>
+        </div>
+      </div>
+      <div class="out" aria-live="polite">
+        <div class="say" id="say"></div>
+        <div class="bars" id="bars"></div>
+        <p id="tank"></p>
+        <p>Steady-state numbers from the same model the app uses. On the bike, burn is averaged over 10 minutes, so the first alert comes a little later.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band screens">
+  <div class="wrap">
+    <h2>One field tells you what to do</h2>
+    <p>Fuel Status counts down to your next feed and shows how much is left in the tank. It fits any slot, from a full page to a sixth of one.</p>
+    <div class="grid">
+      <figure><img src="screenshots/fuel-status-compact.png" alt="Fuel Status: eat in 12 minutes, tank 64%, green bar"><figcaption><b>On track</b>Green tank, countdown in minutes.</figcaption></figure>
+      <figure><img src="screenshots/fuel-status-hours.png" alt="Fuel Status on an easy ride: eat in 1 hour 5 minutes, amber bar"><figcaption><b>Easy riding</b>Lower burn stretches the countdown.</figcaption></figure>
+      <figure><img src="screenshots/fuel-status-critical.png" alt="Fuel Status with a red bar: tank below 25%"><figcaption><b>Running low</b>The bar turns amber, then red.</figcaption></figure>
+    </div>
+    <div class="duo">
+      <div class="karoo"><div class="glass"><img src="screenshots/log-food.png" alt="Log Food screen with eaten, tank and eat-in totals and food buttons"></div><div class="btns"><i></i><i></i></div></div>
+      <div class="txt">
+        <h3>Tap Fuel Status to log food</h3>
+        <p>Stopped for coffee and a pastry? Tap the field, tap Pastry, and you're back on the ride page a few seconds later. Each alert's amount counts as eaten when it shows; remove it if you skipped it.</p>
+        <h3 style="margin-top:28px">Set it up once</h3>
+        <p>Choose your gut limit (60, 90 or 120 g/h), the size of each alert, or turn alerts off and just watch the countdown. Your weight and FTP come from your Karoo profile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band install" id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Karoo 3</h3>
+        <ol>
+          <li>On your phone, open the <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach/releases/latest">latest release</a>.</li>
+          <li>Long-press <code>fuel-coach-0.9.0.apk</code> and share it to the Hammerhead Companion app.</li>
+          <li>Tap Install on the Karoo.</li>
+        </ol>
+      </div>
+      <div class="col">
+        <h3>Karoo 2, over USB</h3>
+        <ol>
+          <li>On the Karoo, turn on USB debugging in Developer options.</li>
+          <li>Connect it to a computer with Google's <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools</a>.</li>
+          <li>Run <code>adb install -r fuel-coach-0.9.0.apk</code>.</li>
+        </ol>
+      </div>
+    </div>
+    <p>Then open Fuel Coach once from the app list, and add Fuel Status to a ride page. The Karoo offers updates when a new version comes out.</p>
+  </div>
+</section>
+
+<section class="band notes">
+  <div class="wrap">
+    <h2>Good to know</h2>
+    <div class="list">
+      <div><h3>Estimates, not advice</h3><p>Carb burn is modelled from power and FTP and varies from rider to rider. Use it as a guide, not as medical or nutrition advice.</p></div>
+      <div><h3>Power or heart rate</h3><p>A power meter gives the best estimate. Without one, it works from heart rate using your Karoo heart-rate settings.</p></div>
+      <div><h3>Keep your profile current</h3><p>Weight and FTP set the burn rate and the tank size. Update them in your Karoo profile when they change.</p></div>
+      <div><h3>Beta</h3><p>Tested on a Karoo 2. If you ride a Karoo 3, feedback is very welcome on GitHub.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach">Source on GitHub</a>
+    <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach/releases">Releases</a>
+    <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach/blob/main/LICENSE">Apache-2.0 licence</a>
+    <p class="legal">Fuel Coach is an independent project, not affiliated with or endorsed by Hammerhead or SRAM. Karoo is a trademark of its owner.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const curve = [[0,.25],[.4,.30],[.55,.45],[.75,.65],[.9,.80],[1,.90],[1.1,1]];
+  const share = f => {
+    if (f <= curve[0][0]) return curve[0][1];
+    if (f >= curve[curve.length - 1][0]) return curve[curve.length - 1][1];
+    const i = curve.findIndex(p => p[0] > f), [x0, y0] = curve[i - 1], [x1, y1] = curve[i];
+    return y0 + (y1 - y0) * (f - x0) / (x1 - x0);
+  };
+  const burnGph = (w, ftp) => w * 3600 / 0.22 / 4184 * share(w / ftp) / 4;
+  const stores = (kg, ftp) => kg * (6 + 3 * Math.min(1, Math.max(0, (ftp / kg - 2) / 3)));
+  const state = { gut: 60, dose: 30 };
+
+  const seg = (id, key, opts, unit) => {
+    const el = $(id);
+    el.innerHTML = opts.map(v => `<button type="button" data-v="${v}">${v} ${unit}</button>`).join('');
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b) { state[key] = +b.dataset.v; draw(); }
+    });
+  };
+  seg('gut', 'gut', [60, 90, 120], 'g/h');
+  seg('dose', 'dose', [20, 30, 40], 'g');
+
+  const mins = m => m >= 90 ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, '0')} min` : `${Math.round(m)} min`;
+
+  function draw() {
+    const w = +$('watts').value, ftp = Math.max(100, +$('ftp').value || 250), kg = Math.max(40, +$('kg').value || 75);
+    for (const [id, key] of [['gut', 'gut'], ['dose', 'dose']])
+      for (const b of $(id).children) b.setAttribute('aria-pressed', +b.dataset.v === state[key]);
+    $('wattsVal').textContent = `${w} W · ${Math.round(w / ftp * 100)}% of FTP`;
+    const burn = burnGph(w, ftp), want = 0.7 * burn, target = Math.min(state.gut, want);
+    const every = state.dose / target * 60;
+    $('say').innerHTML = `Eat about <em>${state.dose} g</em> every ${mins(every)}`;
+    const max = Math.max(150, burn * 1.1);
+    const row = (label, v, cls, cap) => `<div><div class="lab"><span>${label}</span><span>${Math.round(v)} g/h</span></div><div class="track"><div class="fill ${cls}" style="width:${Math.min(100, v / max * 100)}%"></div>${cap ? `<div class="cap" style="left:calc(${Math.min(100, cap / max * 100)}% - 1px)" title="Gut limit"></div>` : ''}</div></div>`;
+    $('bars').innerHTML = row('Carb burn', burn, '') + row(want > state.gut ? 'Target (capped at your gut limit)' : 'Target (70% of burn)', target, 't', state.gut);
+    const net = burn - target, full = stores(kg, ftp);
+    $('tank').textContent = net < 5
+      ? `Eating to target keeps your estimated ${Math.round(full)} g tank close to full.`
+      : `Your estimated tank is ${Math.round(full)} g. Eating every alert, it falls about ${Math.round(net)} g an hour and reaches 25% after about ${mins(full * 0.75 / net * 60)}.`;
+  }
+  for (const id of ['watts', 'ftp', 'kg']) $(id).addEventListener('input', draw);
+  draw();
+}
+</script>
+</body>
+</html>

@@ -20,7 +20,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import kotlin.math.roundToInt
 
 /** What the data fields display. */
 data class FuelSnapshot(
@@ -164,14 +163,12 @@ class FuelCoachTracker(
         Timber.i("Fuel alert: $alert")
         karooSystem.dispatch(
             InRideAlert(
-                id = "fuel-coach",
+                // Unique per alert: Karoo may not show an alert again under an id it has shown.
+                id = "fuel-coach-${System.currentTimeMillis()}",
                 icon = R.drawable.ic_fuel,
                 title = context.getString(R.string.alert_title, alert.doseG),
-                detail = context.getString(
-                    if (alert.logged) R.string.alert_detail_logged else R.string.alert_detail,
-                    alert.burnRateGph.roundToInt(),
-                    alert.targetRateGph.roundToInt(),
-                ),
+                // Just the amount; say so only when it was counted for you.
+                detail = if (alert.logged) context.getString(R.string.alert_detail_logged) else null,
                 autoDismissMs = 20_000,
                 backgroundColor = R.color.alert_background,
                 textColor = R.color.alert_text,

@@ -13,6 +13,13 @@ data class FuelConfig(
     val alertAtG: Double = 30.0,
     /** Largest single amount an alert will ask for. */
     val maxDoseG: Double = 45.0,
+    /**
+     * Hold a due alert while the last [FuelLedger.HOLD_WINDOW_S] seconds averaged
+     * above this share of FTP: nobody eats mid-sprint or on the steep bit of a climb.
+     */
+    val holdAboveFtpShare: Double = 1.0,
+    /** Longest an alert is held for a hard effort before it shows anyway. */
+    val maxAlertHoldMs: Long = 3 * 60_000L,
     /** Repeat an unanswered alert this often while still behind. */
     val realertMs: Long = 10 * 60_000L,
     /**

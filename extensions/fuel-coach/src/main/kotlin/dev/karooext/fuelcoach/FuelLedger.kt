@@ -83,6 +83,9 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
         private set
     private val shortBurn = RollingWindows(SHORT_BURN_WINDOWS_S)
 
+    /** Ride time a due alert was first held for a hard effort; not saved, a restart just re-holds. */
+    private var alertHeldSinceMs: Long? = null
+
     var state = FuelState()
         @Synchronized get
         private set
@@ -102,6 +105,7 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
     fun restore(saved: FuelState) {
         state = saved
         shortBurn.clear()
+        alertHeldSinceMs = null
     }
 
     @Synchronized
@@ -123,6 +127,7 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
             // Ride time went backwards: a new ride has started.
             state = FuelState(elapsedMs = elapsedMs)
             shortBurn.clear()
+            alertHeldSinceMs = null
             return null
         }
         if (elapsedMs == last) return null
@@ -150,7 +155,11 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
 
         var alert: FuelAlert? = null
         val lastAlert = s.lastAlertMs
-        if (config.alertsEnabled && s.deficitG >= config.alertAtG && (lastAlert == null || elapsedMs - lastAlert >= config.realertMs)) {
+        val due = config.alertsEnabled && s.deficitG >= config.alertAtG &&
+            (lastAlert == null || elapsedMs - lastAlert >= config.realertMs)
+        if (!due) alertHeldSinceMs = null
+        if (due && !holdForHardEffort(elapsedMs, r)) {
+            alertHeldSinceMs = null
             val dose = doseFor(s.deficitG)
             s = s.copy(lastAlertMs = elapsedMs)
             if (config.logDoseOnAlert) s = s.withIntake(dose.toDouble(), ALERT_LABEL, elapsedMs, fromAlert = true)
@@ -228,6 +237,19 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
     @Synchronized
     fun undoLastIntake(): Double? = state.intakes.lastOrNull()?.let { removeIntake(it.id)?.grams }
 
+    /**
+     * True while a due alert should wait: the last [HOLD_WINDOW_S] s averaged above
+     * [FuelConfig.holdAboveFtpShare] of FTP, for at most [FuelConfig.maxAlertHoldMs].
+     * Compared as carb burn, which rises with watts, so HR-only rides work too.
+     */
+    private fun holdForHardEffort(elapsedMs: Long, r: Rider): Boolean {
+        val recentGph = shortBurn.averages(elapsedMs)[HOLD_WINDOW_S] ?: return false
+        val hardGph = CarbModel.carbGramsPerHour(r.ftpW * config.holdAboveFtpShare, r.ftpW, config.grossEfficiency)
+        if (recentGph <= hardGph) return false
+        val since = alertHeldSinceMs ?: elapsedMs.also { alertHeldSinceMs = it }
+        return elapsedMs - since < config.maxAlertHoldMs
+    }
+
     private fun doseFor(deficitG: Double): Int =
         ((min(deficitG, config.maxDoseG) / 5.0).roundToInt() * 5).coerceAtLeast(5)
 
@@ -239,6 +261,8 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
         const val ALERT_LABEL = "Alert"
         /** Windows for the live carb-burn fields. Must match the field ids in extension_info.xml. */
         val SHORT_BURN_WINDOWS_S = listOf(3, 10, 30)
+        /** Window (one of [SHORT_BURN_WINDOWS_S]) that decides whether an effort is hard. */
+        const val HOLD_WINDOW_S = 10
         /** Below this target rate (barely moving) a countdown would be meaninglessly long. */
         const val MIN_TARGET_FOR_COUNTDOWN_GPH = 5.0
     }

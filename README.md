@@ -162,12 +162,18 @@ How Fuel Status changes during a ride:
 - **Target intake** = 70% of the 10-minute average burn rate, capped at your gut limit
   (Settings: 60, 90 or 120 g/h; default 60).
 - **Deficit** grows at the target rate and drops when carbs are counted as eaten. It's capped at +60 g, so ignored alerts don't snowball, and at −60 g, so eating early can't silence alerts for hours.
-- **Alert** ("Eat ~30 g carbs", with a beep) fires when you're one alert's worth behind
+- **Alert** ("Eat 30 g carbs", with a beep; "Counted as eaten" underneath when it counts
+  the amount for you) fires when you're one alert's worth behind
   (Settings: 20, 30 or 40 g; default 30). The amount it asks for is **counted as eaten
   as soon as the alert shows**: Karoo doesn't tell extensions whether an alert was
   dismissed or timed out, so this is the closest signal to "I ate it". Eat what it
   asks. If you log with controller buttons instead, turn **Count alerts as eaten** off
   in Settings; alerts then repeat every 10 minutes until you log something.
+- **Hard efforts aren't interrupted.** If the last 10 seconds averaged above your FTP
+  when an alert is due (a sprint, the steep bit of a climb), it waits until you ease
+  off, for at most 3 minutes. Fuel Status shows NOW meanwhile.
+
+<img src="docs/screenshots/eat-alert.png" width="320" alt="Eat alert on a Karoo 2: orange pop-up reading EAT 30 G CARBS">
 
 The average starts at zero, so targets ramp up over the first ~10 minutes. In practice:
 
@@ -212,7 +218,11 @@ shows the Log Food screen, made for a café stop or a quick mid-ride entry with 
   with ✕, including an alert's automatically counted dose (shown in amber) if you
   didn't eat it.
 - **Bottom bar, always visible:** after each add or remove it shows what changed with
-  **Undo** for 8 seconds; otherwise **Back to ride**.
+  **Undo** for 8 seconds; otherwise **Back to ride**. Opened within 10 minutes of an
+  alert that counted its amount, it offers "Skipped the 30 g alert?" with
+  **Remove**, so a skipped alert takes one tap.
+
+  <img src="docs/screenshots/log-food-offer.png" width="320" alt="Bottom bar: Skipped the 30 g alert? with a Remove button">
 - **Mid-ride shortcut:** opened by tapping Fuel Status, it goes back to the ride by
   itself 6 seconds after your last touch, so logging a gel is two taps: the field,
   then the food. Opened from the app list (say at a café), it stays until you leave.
@@ -230,7 +240,7 @@ too), with defaults that are safe for most riders:
 |---|---|---|---|
 | **Gut limit** | 60 / 90 / 120 g/h | 60 | The most carbs per hour your gut absorbs. The target follows your effort but never goes above it. 60 suits most riders; 90 needs glucose–fructose products; 120 a trained gut. |
 | **Eat alerts** | On / Off | On | Off: no pop-ups or beeps, and nothing is counted automatically. Fuel Status and Eat In still count down and show when you're due. |
-| **Alert size** | 20 / 30 / 40 g | 30 | How much each eat alert asks for (about one gel at 30 g). Smaller alerts come more often: see below. |
+| **Alert size** | 20 / 30 / 40 g | 30 | How much each eat alert asks for (about a gel or half a bar at 30 g). Smaller alerts come more often: see below. |
 | **Count alerts as eaten** | On / Off | On | Off if you log what you eat yourself (tap Fuel Status, or SRAM AXS buttons), so food isn't counted twice. |
 
 **How often alerts come.** An alert fires each time you fall one alert's worth behind
@@ -256,8 +266,9 @@ fire, and the live Carb Burn fields show "--".
 
 Checked on a Karoo 2: tapping Fuel Status mid-ride opens Log Food and it returns to
 the ride by itself (the ride keeps recording); logging, removing, Undo, editing a
-preset's grams, and entries surviving an app restart all work. Not yet seen on the
-device: an alert's entry in amber, which needs a real alert to fire.
+preset's grams, and entries surviving an app restart all work. An eat alert fired
+mid-ride (from a seeded saved state) shows its pop-up and beep, and Log Food then
+lists it in amber with the Remove offer.
 
 The single-number fields are drawn by Karoo in its own style; their screenshots come
 from the page editor, which shows 42 as a placeholder value.
@@ -268,6 +279,10 @@ Model constants (replacement share, efficiency, deficit limits, bonus-action ser
 **Caveat:** carb oxidation varies a lot between riders, depending on training, diet, and
 whether you're fasted or fed. Treat the numbers as a guide. If you have lab or
 INSCYD-style metabolic testing, put your own curve in `CARB_SHARE_CURVE`.
+
+**Ideas for later** (not started):
+- **Tank-low warning:** one alert when the estimated tank drops below 25% on a long ride.
+- **End-of-ride summary:** eaten against target, and how low the tank got.
 
 ## Ride Toolkit
 
@@ -360,6 +375,10 @@ Retake the affected screenshots whenever a field's visuals change, in the same c
   built-in type's precision and unit conversion.
 - `ELAPSED_TIME` is in milliseconds of recording time (pauses excluded). `RIDE_TIME` includes pauses.
 - `dispatch()` returns false, and drops the effect, if the system service hasn't connected yet.
+- **Give every `InRideAlert` a new `id`.** Karoo (seen on a Karoo 2) silently drops an
+  alert whose id it has already shown: only the beep plays. Fuel Coach adds a timestamp.
+- Kotlin inlines `BuildConfig` constants, so an incremental build can keep an old
+  `VERSION_NAME` in classes that weren't recompiled. The release script builds clean.
 - Bump `versionCode` on every release. Karoo uses it to decide when to update.
 
 ## Releasing Fuel Coach
@@ -383,6 +402,12 @@ address, creates release `v<version>`, and then checks that
 `io.hammerhead.karooext.MANIFEST_URL` in the app's Android manifest, which is how
 Karoo finds updates. `latestApkUrl` uses the versioned download URL because Karoo
 follows only one redirect.
+
+**Source and landing page only.** `scripts/release-fuel-coach.sh --source-only` copies
+the committed source to the public repo without a new release (Karoo users see no
+update). The landing page is `docs/index.html`, using the same screenshots as this
+README; with GitHub Pages serving the public repo's `main` branch `/docs` folder, it's
+at https://nigelflippo-debug.github.io/karoo-fuel-coach/.
 
 **The release key** lives outside the repo, in
 `~/.config/karoo-signing/fuel-coach-release.jks` with its passwords in
