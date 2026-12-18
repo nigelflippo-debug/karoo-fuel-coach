@@ -1,8 +1,10 @@
 package dev.karooext.fuelcoach
 
 import kotlin.math.exp
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import timber.log.Timber
 
 /** The parts of the Karoo user profile the fueling model needs. */
 data class Rider(
@@ -55,6 +57,8 @@ data class FuelAlert(
     val targetRateGph: Double,
     /** True when [doseG] has already been counted as eaten ([FuelConfig.logDoseOnAlert]). */
     val logged: Boolean = false,
+    /** How long the alert waited for a hard effort to end; 0 if it wasn't held. */
+    val heldMs: Long = 0,
 )
 
 /**
@@ -151,7 +155,9 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
         }
         // With no power or HR, the smoothed rate carries the last known effort.
         val targetGph = min(config.gutLimitGph, config.replaceShare * s.burnRateGph)
-        s = s.copy(deficitG = min(config.maxDeficitG, s.deficitG + targetGph * dt / 3600.0))
+        // Nothing is owed before fueling starts: early in a ride glycogen is full.
+        val owedS = min(dt, max(0L, elapsedMs - max(last, config.fuelFromMs)) / 1000.0)
+        s = s.copy(deficitG = min(config.maxDeficitG, s.deficitG + targetGph * owedS / 3600.0))
 
         var alert: FuelAlert? = null
         val lastAlert = s.lastAlertMs
@@ -159,11 +165,12 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
             (lastAlert == null || elapsedMs - lastAlert >= config.realertMs)
         if (!due) alertHeldSinceMs = null
         if (due && !holdForHardEffort(elapsedMs, r)) {
+            val heldMs = alertHeldSinceMs?.let { elapsedMs - it } ?: 0L
             alertHeldSinceMs = null
             val dose = doseFor(s.deficitG)
             s = s.copy(lastAlertMs = elapsedMs)
             if (config.logDoseOnAlert) s = s.withIntake(dose.toDouble(), ALERT_LABEL, elapsedMs, fromAlert = true)
-            alert = FuelAlert(dose, s.burnRateGph, targetGph, logged = config.logDoseOnAlert)
+            alert = FuelAlert(dose, s.burnRateGph, targetGph, logged = config.logDoseOnAlert, heldMs = heldMs)
         }
         state = s
         return alert
@@ -230,7 +237,8 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
         if (s.deficitG >= config.alertAtG) return 0.0
         val target = targetRateGph()
         if (target < MIN_TARGET_FOR_COUNTDOWN_GPH) return null
-        return (config.alertAtG - s.deficitG) / target * 60.0
+        val untilFuelingMin = max(0L, config.fuelFromMs - (s.elapsedMs ?: 0L)) / 60_000.0
+        return untilFuelingMin + (config.alertAtG - s.deficitG) / target * 60.0
     }
 
     /** Removes the most recent entry. Returns its grams, or null if there's nothing to undo. */
@@ -246,7 +254,10 @@ class FuelLedger(config: FuelConfig = FuelConfig()) {
         val recentGph = shortBurn.averages(elapsedMs)[HOLD_WINDOW_S] ?: return false
         val hardGph = CarbModel.carbGramsPerHour(r.ftpW * config.holdAboveFtpShare, r.ftpW, config.grossEfficiency)
         if (recentGph <= hardGph) return false
-        val since = alertHeldSinceMs ?: elapsedMs.also { alertHeldSinceMs = it }
+        val since = alertHeldSinceMs ?: elapsedMs.also {
+            alertHeldSinceMs = it
+            Timber.i("Holding eat alert: last ${HOLD_WINDOW_S}s at ${recentGph.roundToInt()} g/h, above ${hardGph.roundToInt()} g/h at FTP")
+        }
         return elapsedMs - since < config.maxAlertHoldMs
     }
 

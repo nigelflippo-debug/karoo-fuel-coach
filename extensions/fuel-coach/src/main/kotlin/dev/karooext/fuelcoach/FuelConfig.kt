@@ -20,6 +20,12 @@ data class FuelConfig(
     val holdAboveFtpShare: Double = 1.0,
     /** Longest an alert is held for a hard effort before it shows anyway. */
     val maxAlertHoldMs: Long = 3 * 60_000L,
+    /**
+     * Ride time before fueling is counted. Glycogen is full early in a ride and rides
+     * under about an hour need no food, so nothing is owed before this and the first
+     * alert comes some time after it (sooner the harder you ride).
+     */
+    val fuelFromMs: Long = 45 * 60_000L,
     /** Repeat an unanswered alert this often while still behind. */
     val realertMs: Long = 10 * 60_000L,
     /**

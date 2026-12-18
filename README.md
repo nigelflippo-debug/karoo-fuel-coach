@@ -169,19 +169,24 @@ How Fuel Status changes during a ride:
   dismissed or timed out, so this is the closest signal to "I ate it". Eat what it
   asks. If you log with controller buttons instead, turn **Count alerts as eaten** off
   in Settings; alerts then repeat every 10 minutes until you log something.
+- **No food is owed for the first 45 minutes.** Early in a ride your glycogen is full,
+  and rides under about an hour need no food, so the deficit only starts growing at
+  45 minutes of ride time. The first alert comes after that: about 20 minutes later at
+  a 90 g/h target, 35 minutes later at an easy 50 g/h. Food you log before then still
+  counts and pushes the first alert back. Eat In counts down through this period.
 - **Hard efforts aren't interrupted.** If the last 10 seconds averaged above your FTP
   when an alert is due (a sprint, the steep bit of a climb), it waits until you ease
   off, for at most 3 minutes. Fuel Status shows NOW meanwhile.
 
 <img src="docs/screenshots/eat-alert.png" width="320" alt="Eat alert on a Karoo 2: orange pop-up reading EAT 30 G CARBS">
 
-The average starts at zero, so targets ramp up over the first ~10 minutes. In practice:
+The burn average starts at zero and settles within the first 45 minutes. In practice:
 
 | Ride (FTP 250 W, 30 g alerts) | Carb burn | Target | Alerts |
 |---|---|---|---|
-| 150 W endurance (60% FTP) | ~73 g/h | ~51 g/h (under either limit) | first at ~45 min, then about every 35 min |
-| 200 W tempo (80% FTP), 60 g/h limit | ~137 g/h | 60 g/h (capped) | first at ~34 min, then every 30 min |
-| 200 W tempo (80% FTP), 90 g/h limit | ~137 g/h | 90 g/h (capped) | first at ~28 min, then every 20 min |
+| 150 W endurance (60% FTP) | ~73 g/h | ~51 g/h (under either limit) | first at ~80 min, then about every 35 min |
+| 200 W tempo (80% FTP), 60 g/h limit | ~137 g/h | 60 g/h (capped) | first at ~75 min, then every 30 min |
+| 200 W tempo (80% FTP), 90 g/h limit | ~137 g/h | 90 g/h (capped) | first at ~65 min, then every 20 min |
 
 **Carb tank.** An estimate of the carbs you can actually use on the bike: glycogen
 in your working leg muscles plus your liver. Glycogen in your arms, back and core

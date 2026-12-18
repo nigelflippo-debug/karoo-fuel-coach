@@ -14,7 +14,7 @@ class FuelLedgerTest {
     )
     // Most tests log intake explicitly; the auto-log behaviour has its own tests below.
     // The model tests were written for a 90 g/h gut limit (the app default is 60).
-    private val config = FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = false)
+    private val config = FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = false, fuelFromMs = 0)
 
     private fun ledger() = FuelLedger(config).apply { setRider(testRider) }
 
@@ -162,7 +162,7 @@ class FuelLedgerTest {
 
     @Test
     fun alertDoseCountsAsEatenWhenAutoLogOn() {
-        val l = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true)).apply { setRider(testRider) }
+        val l = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true, fuelFromMs = 0)).apply { setRider(testRider) }
         val alerts = l.ride(0, 3600, 200.0)
         assertTrue("expected alerts", alerts.size >= 2)
         alerts.forEach { (_, a) -> assertTrue(a.logged) }
@@ -177,7 +177,7 @@ class FuelLedgerTest {
 
     @Test
     fun autoLoggedDoseCanBeUndone() {
-        val l = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true)).apply { setRider(testRider) }
+        val l = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true, fuelFromMs = 0)).apply { setRider(testRider) }
         val (_, first) = l.ride(0, 3600, 200.0).first()
         val eatenBefore = l.state.eatenG
         assertEquals(first.doseG.toDouble(), l.undoLastIntake()!!, 1e-9)
@@ -249,7 +249,7 @@ class FuelLedgerTest {
         assertEquals("Pastry", pastry.label)
         assertEquals(600_000L, pastry.atMs)
         assertEquals(false, pastry.fromAlert)
-        val autoAlert = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true)).apply { setRider(testRider) }
+        val autoAlert = FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = true, fuelFromMs = 0)).apply { setRider(testRider) }
         autoAlert.ride(0, 3600, 200.0)
         val first = autoAlert.state.intakes.first()
         assertTrue(first.fromAlert)
@@ -368,5 +368,51 @@ class FuelLedgerTest {
         val noHold = FuelLedger(config.copy(holdAboveFtpShare = 10.0)).apply { setRider(testRider) }
             .ride(0, 3600, 200.0).first().first
         assertEquals(noHold, held)
+    }
+
+    // Fueling start: nothing owed for the first 45 minutes (the default).
+
+    private fun defaultLedger() =
+        FuelLedger(FuelConfig(gutLimitGph = 90.0, logDoseOnAlert = false)).apply { setRider(testRider) }
+
+    @Test
+    fun noAlertInAnHourLongTempoRide() {
+        // 200 W at a 250 W FTP: ~90 g/h target, so the first alert is ~20 min after 45.
+        assertTrue(defaultLedger().ride(0, 3600, 200.0).isEmpty())
+    }
+
+    @Test
+    fun firstAlertComesAfterFuelingStarts() {
+        val (at, alert) = defaultLedger().ride(0, 3 * 3600, 200.0).first()
+        assertTrue("first alert at $at s", at in 64 * 60..67 * 60)
+        assertEquals(30, alert.doseG)
+    }
+
+    @Test
+    fun countdownIncludesTimeUntilFuelingStarts() {
+        val l = defaultLedger()
+        l.ride(0, 20 * 60, 200.0)
+        // 25 min to the fueling start, plus 30 g at ~85-90 g/h (~20 min).
+        val m = l.minutesToNextEat()!!
+        assertTrue("countdown $m min", m in 44.0..47.0)
+    }
+
+    @Test
+    fun foodEatenEarlyPushesTheFirstAlertBack() {
+        val plain = defaultLedger().ride(0, 3 * 3600, 200.0).first().first
+        val l = defaultLedger()
+        l.ride(0, 30 * 60, 200.0)
+        l.logIntake(25.0)
+        val fed = l.ride(30 * 60 + 1, 3 * 3600, 200.0).first().first
+        assertTrue("fed $fed s vs plain $plain s", fed - plain in 15 * 60..19 * 60)
+    }
+
+    @Test
+    fun heldAlertReportsHowLongItWaited() {
+        val l = ledger()
+        val due = firstAlertAt(200.0)
+        l.ride(0, due - 15, 200.0)
+        val (_, alert) = l.ride(due - 14, due + 600, 320.0).first()
+        assertTrue("held ${alert.heldMs} ms", alert.heldMs in 170_000L..180_000L)
     }
 }
