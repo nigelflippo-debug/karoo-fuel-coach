@@ -46,7 +46,8 @@ class FuelCoachExtension : KarooExtension(EXTENSION_ID, BuildConfig.VERSION_NAME
             optionalNumeric(TYPE_TANK) { snap -> snap.tankFraction?.let { it * 100 } },
             FuelStatusDataType(extension) { tracker.snapshot },
         ) + FuelLedger.SHORT_BURN_WINDOWS_S.map { w ->
-            optionalNumeric(shortBurnTypeId(w)) { it.shortBurnGph[w] }
+            // 0 while paused: "searching" would look like a sensor problem.
+            optionalNumeric(shortBurnTypeId(w)) { if (it.recording) it.shortBurnGph[w] else 0.0 }
         }
     }
 

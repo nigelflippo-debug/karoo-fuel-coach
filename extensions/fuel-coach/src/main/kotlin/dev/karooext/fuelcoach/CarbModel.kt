@@ -54,11 +54,13 @@ object CarbModel {
     }
 
     /**
-     * Estimated usable carbohydrate stores (muscle plus liver glycogen) at the start of
-     * a ride, from body weight and FTP. Stores scale with body mass, and trained
-     * riders store more per kg, so FTP per kg sets the grams per kg: 6 g/kg at 2 W/kg,
-     * rising linearly to 9 g/kg at 5 W/kg. A 75 kg rider at 250 W (3.3 W/kg) gets
-     * about 550 g. Assumes you start the ride fed and rested. Returns null if
+     * Estimated carbohydrate a rider can actually use on the bike at the start of a ride:
+     * glycogen in the working leg muscles plus the liver. Glycogen in the arms, back and
+     * core can't be moved to the legs, so this is about two-thirds of whole-body stores,
+     * and 0 means bonking rather than truly empty. Stores scale with body mass, and
+     * trained riders store more per kg, so FTP per kg sets the grams per kg: 4 g/kg at
+     * 2 W/kg, rising linearly to 6 g/kg at 5 W/kg. A 75 kg rider at 250 W (3.3 W/kg)
+     * gets about 367 g. Assumes you start the ride fed and rested. Returns null if
      * weight or FTP is missing.
      */
     fun glycogenStoresG(weightKg: Double, ftpW: Double): Double? {
@@ -70,6 +72,6 @@ object CarbModel {
 
     private const val STORES_LOW_W_PER_KG = 2.0
     private const val STORES_HIGH_W_PER_KG = 5.0
-    private const val STORES_LOW_G_PER_KG = 6.0
-    private const val STORES_HIGH_G_PER_KG = 9.0
+    private const val STORES_LOW_G_PER_KG = 4.0
+    private const val STORES_HIGH_G_PER_KG = 6.0
 }

@@ -130,7 +130,7 @@ footer .legal{flex-basis:100%;margin:0}
       <a class="btn main" href="https://github.com/nigelflippo-debug/karoo-fuel-coach/releases/latest">Download for Karoo</a>
       <a class="btn" href="#how">See how it decides</a>
     </div>
-    <p class="fine">Version 0.9.0, public beta. Free and open source. Runs entirely on the Karoo: no account, no phone app, no internet.</p>
+    <p class="fine">Version 0.9.2, public beta. Free and open source. Runs entirely on the Karoo: no account, no phone app, no internet.</p>
   </div>
   <div>
     <div class="karoo" role="img" aria-label="A Karoo showing a ride page with the Fuel Status field: eat in 12 minutes, tank 64%">
@@ -222,7 +222,7 @@ footer .legal{flex-basis:100%;margin:0}
         <h3>Karoo 3</h3>
         <ol>
           <li>On your phone, open the <a href="https://github.com/nigelflippo-debug/karoo-fuel-coach/releases/latest">latest release</a>.</li>
-          <li>Long-press <code>fuel-coach-0.9.0.apk</code> and share it to the Hammerhead Companion app.</li>
+          <li>Long-press <code>fuel-coach-0.9.2.apk</code> and share it to the Hammerhead Companion app.</li>
           <li>Tap Install on the Karoo.</li>
         </ol>
       </div>
@@ -231,7 +231,7 @@ footer .legal{flex-basis:100%;margin:0}
         <ol>
           <li>On the Karoo, turn on USB debugging in Developer options.</li>
           <li>Connect it to a computer with Google's <a href="https://developer.android.com/tools/releases/platform-tools">platform-tools</a>.</li>
-          <li>Run <code>adb install -r fuel-coach-0.9.0.apk</code>.</li>
+          <li>Run <code>adb install -r fuel-coach-0.9.2.apk</code>.</li>
         </ol>
       </div>
     </div>
@@ -271,7 +271,7 @@ footer .legal{flex-basis:100%;margin:0}
     return y0 + (y1 - y0) * (f - x0) / (x1 - x0);
   };
   const burnGph = (w, ftp) => w * 3600 / 0.22 / 4184 * share(w / ftp) / 4;
-  const stores = (kg, ftp) => kg * (6 + 3 * Math.min(1, Math.max(0, (ftp / kg - 2) / 3)));
+  const stores = (kg, ftp) => kg * (4 + 2 * Math.min(1, Math.max(0, (ftp / kg - 2) / 3)));
   const state = { gut: 60, dose: 30 };
 
   const seg = (id, key, opts, unit) => {

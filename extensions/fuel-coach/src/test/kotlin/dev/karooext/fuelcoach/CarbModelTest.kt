@@ -44,10 +44,10 @@ class CarbModelTest {
 
     @Test
     fun glycogenStoresScaleWithWeightAndFitness() {
-        // 75 kg at 250 W = 3.33 W/kg -> 6 + 3 * (1.33 / 3) = 7.33 g/kg -> 550 g
-        assertEquals(550.0, CarbModel.glycogenStoresG(75.0, 250.0)!!, 0.5)
-        assertEquals(6.0 * 80, CarbModel.glycogenStoresG(80.0, 120.0)!!, 1e-9) // below 2 W/kg
-        assertEquals(9.0 * 60, CarbModel.glycogenStoresG(60.0, 360.0)!!, 1e-9) // above 5 W/kg
+        // 75 kg at 250 W = 3.33 W/kg -> 4 + 2 * (1.33 / 3) = 4.89 g/kg -> 367 g
+        assertEquals(366.7, CarbModel.glycogenStoresG(75.0, 250.0)!!, 0.5)
+        assertEquals(4.0 * 80, CarbModel.glycogenStoresG(80.0, 120.0)!!, 1e-9) // below 2 W/kg
+        assertEquals(6.0 * 60, CarbModel.glycogenStoresG(60.0, 360.0)!!, 1e-9) // above 5 W/kg
         assertNull(CarbModel.glycogenStoresG(0.0, 250.0))
         assertNull(CarbModel.glycogenStoresG(75.0, 0.0))
     }

@@ -183,10 +183,14 @@ The average starts at zero, so targets ramp up over the first ~10 minutes. In pr
 | 200 W tempo (80% FTP), 60 g/h limit | ~137 g/h | 60 g/h (capped) | first at ~34 min, then every 30 min |
 | 200 W tempo (80% FTP), 90 g/h limit | ~137 g/h | 90 g/h (capped) | first at ~28 min, then every 20 min |
 
-**Carb tank.** An estimate of usable glycogen (muscle plus liver), always derived
-from your Karoo profile weight and FTP: 6 g/kg at 2 W/kg FTP, rising linearly to
-9 g/kg at 5 W/kg (`CarbModel.glycogenStoresG`). A 75 kg rider with a 250 W FTP
-starts with about 550 g. The tank drains with estimated burn, refills with what's
+**Carb tank.** An estimate of the carbs you can actually use on the bike: glycogen
+in your working leg muscles plus your liver. Glycogen in your arms, back and core
+can't reach your legs, so this is about two-thirds of what your whole body stores,
+and 0% means bonking, not truly empty. It's always derived from your Karoo profile
+weight and FTP: 4 g/kg at 2 W/kg FTP, rising linearly to 6 g/kg at 5 W/kg
+(`CarbModel.glycogenStoresG`). A 75 kg rider with a 250 W FTP starts with about
+367 g; riding at about 130 g/h with nothing eaten, that reaches the red 25% zone in
+roughly two hours. The tank drains with estimated burn, refills with what's
 counted as eaten, and never shows more than full; up to 60 g eaten beyond full is
 banked, since carbs from food are used before glycogen. It assumes you start fed and rested, so read
 it as a trend rather than an exact figure. Without a weight or FTP it shows "--".

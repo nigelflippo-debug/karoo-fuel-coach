@@ -31,6 +31,8 @@ data class FuelSnapshot(
     val tankCapacityG: Double?,
     /** Carb burn g/h by window in seconds (see [FuelLedger.SHORT_BURN_WINDOWS_S]). */
     val shortBurnGph: Map<Int, Double?> = emptyMap(),
+    /** True while the ride is recording; paused or stopped means nothing is burning. */
+    val recording: Boolean = false,
     /** From the Karoo profile; null until it is known. */
     val rider: Rider? = null,
 ) {
@@ -51,6 +53,7 @@ class FuelCoachTracker(
     private val store = FuelStateStore(context)
     private val _snapshot = MutableStateFlow<FuelSnapshot?>(null)
     private var lastSavedElapsedMs = 0L
+    @Volatile private var recording = false
 
     /** Null until the first ride-time sample arrives. What the data fields show. */
     val snapshot: StateFlow<FuelSnapshot?> = _snapshot.asStateFlow()
@@ -78,7 +81,8 @@ class FuelCoachTracker(
         // Live (short-window) burn readings shouldn't show the last effort while stopped.
         launch {
             karooSystem.consumerFlow<RideState>().collect { ride ->
-                if (ride !is RideState.Recording) {
+                recording = ride is RideState.Recording
+                if (!recording) {
                     ledger.clearLiveReadings()
                     publish()
                 }
@@ -150,6 +154,7 @@ class FuelCoachTracker(
         tankG = ledger.tankG(),
         tankCapacityG = ledger.tankCapacityG(),
         shortBurnGph = ledger.shortBurnGph(),
+        recording = recording,
         rider = ledger.rider,
     )
 

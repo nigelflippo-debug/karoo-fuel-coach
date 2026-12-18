@@ -86,6 +86,7 @@ GOT_CERT=$("$BT/apksigner" verify --print-certs "$APK" | sed -nE 's/^Signer #1 c
 TAG="v$VERSION"
 NOTES=extensions/fuel-coach/release-notes/$VERSION.md
 [[ -s "$NOTES" ]] || die "write $NOTES first"
+grep -q "Version $VERSION," docs/index.html || die "update the version and APK name in docs/index.html to $VERSION first"
 
 OUT=build/release/fuel-coach/$VERSION
 rm -rf "$OUT"; mkdir -p "$OUT"
